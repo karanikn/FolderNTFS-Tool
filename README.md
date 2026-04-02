@@ -13,9 +13,9 @@
 
 ## 📸 Screenshots
 
-| Main Window — Folder Structure | NTFS Permissions Tab |
+| Folder Structure Export | NTFS Permissions |
 |---|---|
-| ![Folder Structure](Screenshots/FolderNTFS-Tool_Tab1.png) | ![NTFS Permissions](Screenshots/FolderNTFS-Tool_Tab2.png) |
+| ![Folder Structure](https://raw.githubusercontent.com/karanikn/FolderNTFS-Tool/main/Screenshots/FolderNTFS-Tool_Folders.png) | ![NTFS Permissions](https://raw.githubusercontent.com/karanikn/FolderNTFS-Tool/main/Screenshots/FolderNTFS-Tool_NTFS.png) |
 
 ---
 
@@ -184,40 +184,16 @@ Shows tool name, author, description, and a clickable link to [karanik.gr](https
 
 ---
 
-## 🔧 Building an EXE (Optional)
-
-Compile to a standalone `.exe` using [PS2EXE](https://github.com/MScholtes/PS2EXE):
-
-```powershell
-Install-Module ps2exe -Force
-
-Invoke-ps2exe `
-  -inputFile  "FolderNTFS-Tool.ps1" `
-  -outputFile "FolderNTFS-Tool.exe" `
-  -iconFile   "folder_settings_96px.ico" `
-  -noConsole `
-  -requireAdmin `
-  -title "Folder-NTFS Tool" `
-  -product "Folder-NTFS Tool" `
-  -company "karanik" `
-  -version "2.8.1.0"
-```
-
-The `-requireAdmin` flag ensures the EXE always requests UAC elevation (recommended for NTFS import/restore).
-
----
-
 ## 🗂️ File Structure
 
 ```
 FolderNTFS-Tool/
 ├── FolderNTFS-Tool.ps1              ← PowerShell source
-├── folder_settings_96px.ico         ← Application icon (for EXE build)
 ├── FolderNTFS-Tool_Logs/            ← Auto-created log directory
 │   └── log_YYYYMMDD_HHMMSS_*.txt   ← Per-import log files
 ├── Screenshots/
-│   ├── FolderNTFS-Tool_Tab1.png     ← Folder structure tab
-│   └── FolderNTFS-Tool_Tab2.png     ← NTFS permissions tab
+│   ├── FolderNTFS-Tool_Folders.png  ← Folder structure tab
+│   └── FolderNTFS-Tool_NTFS.png    ← NTFS permissions tab
 ├── LICENSE
 └── README.md
 ```
@@ -228,6 +204,7 @@ FolderNTFS-Tool/
 
 ### v2.8.1 — April 2026
 
+- **Depth tracking fix** — folder structure export was ignoring the depth setting and scanning all levels; caused by PowerShell array unrolling on `Stack.Push(@(path, depth))` — fixed by using `[System.Tuple]::Create()` which preserves the path/depth pair correctly
 - **RAM-safe NTFS export** — replaced `Get-ChildItem -Recurse` (loads entire tree into memory) with stack-based `[IO.Directory]::EnumerateFileSystemEntries()` — same streaming approach already used for folder structure export; dramatically reduces memory on large volumes
 - **Drive root folder selection fix** — `Show-FolderDialog` now correctly handles drive roots (e.g. `D:\`) where `GetDirectoryName` returns empty; falls back to `GetPathRoot`
 - **Eliminated `$script:` scoping in export** — replaced scriptblock-with-`$script:` variable pattern with a proper nested function (`Write-AcesToCsv`) that returns counters via hashtable; more predictable across PS 5.1 and PS 7
